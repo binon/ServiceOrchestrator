@@ -3,6 +3,7 @@ namespace ServiceOrchestrator.API.Middleware;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using ServiceOrchestrator.Shared.Exceptions;
 
 /// <summary>
 /// Middleware for handling exceptions globally.
@@ -42,6 +43,22 @@ public class ExceptionHandlingMiddleware
 
         switch (exception)
         {
+            case NotFoundException:
+                problemDetails.Status = (int)HttpStatusCode.NotFound;
+                problemDetails.Title = "Not Found";
+                problemDetails.Detail = exception.Message;
+                break;
+            case ConflictException:
+                problemDetails.Status = (int)HttpStatusCode.Conflict;
+                problemDetails.Title = "Conflict";
+                problemDetails.Detail = exception.Message;
+                break;
+            case ValidationException validationEx:
+                problemDetails.Status = (int)HttpStatusCode.BadRequest;
+                problemDetails.Title = "Validation Error";
+                problemDetails.Detail = exception.Message;
+                problemDetails.Extensions["errors"] = validationEx.Errors;
+                break;
             case ArgumentException:
                 problemDetails.Status = (int)HttpStatusCode.BadRequest;
                 problemDetails.Title = "Bad Request";
